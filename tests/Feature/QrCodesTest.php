@@ -130,3 +130,15 @@ it('lets browsers of the configured origins call it', function () {
     ]);
     expect($foreign->headers->has('Access-Control-Allow-Origin'))->toBeFalse();
 });
+
+it('answers an unexpected failure as a problem without its message', function () {
+    config(['app.debug' => false]);
+    app()->bind(QrCodeDrawer::class, fn () => throw new RuntimeException('secret detail of the failure'));
+
+    $response = $this->getJson(qrUrl());
+
+    $response->assertStatus(500)
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJson(['title' => 'Internal Server Error', 'status' => 500]);
+    expect($response->getContent())->not->toContain('secret detail');
+});

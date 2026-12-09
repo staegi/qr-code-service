@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ccb81a5aa0c84f364bf5f1d94a49e7b3",
+    "content-hash": "391e9e437b2d1a62fff57fcf3b02add7",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -4204,12 +4204,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/staegi/laravel-api-foundation.git",
-                "reference": "01065bf5e9ee2a5d2753b6d905a2595f14c43267"
+                "reference": "fa5908096ee518a809c5aea6e3bcc3ed644efc85"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/staegi/laravel-api-foundation/zipball/01065bf5e9ee2a5d2753b6d905a2595f14c43267",
-                "reference": "01065bf5e9ee2a5d2753b6d905a2595f14c43267",
+                "url": "https://api.github.com/repos/staegi/laravel-api-foundation/zipball/fa5908096ee518a809c5aea6e3bcc3ed644efc85",
+                "reference": "fa5908096ee518a809c5aea6e3bcc3ed644efc85",
                 "shasum": ""
             },
             "require": {
@@ -4267,7 +4267,7 @@
                 "source": "https://github.com/staegi/laravel-api-foundation/tree/main",
                 "issues": "https://github.com/staegi/laravel-api-foundation/issues"
             },
-            "time": "2026-11-04T12:00:29+00:00"
+            "time": "2026-12-09T23:10:57+00:00"
         },
         {
             "name": "staegi/laravel-keycloak-bearer",
@@ -11319,5 +11319,5 @@
     "platform-overrides": {
         "php": "8.4.1"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
