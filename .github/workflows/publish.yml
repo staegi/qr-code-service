@@ -1,0 +1,48 @@
+# Publishes the production image for a release tag vX.Y.Z on main as
+# ghcr.io/staegi/qr-code-service:X.Y.Z. Operators pin a version, there is no
+# moving tag like latest.
+
+name: Image veröffentlichen
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Only tags on the line that is released.
+      - name: Tag liegt auf main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # v1.2.3 becomes the image tag 1.2.3.
+      - name: Version
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
