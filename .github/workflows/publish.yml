@@ -1,6 +1,6 @@
 # Publishes the production image for a release tag vX.Y.Z on main as
-# ghcr.io/staegi/qr-code-service:X.Y.Z. Operators pin a version, there is no
-# moving tag like latest.
+# ghcr.io/staegi/qr-code-service:X.Y.Z, for amd64 and arm64 servers. Operators
+# pin a version, there is no moving tag like latest.
 
 name: Image veröffentlichen
 
@@ -26,6 +26,9 @@ jobs:
       - name: Tag liegt auf main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
+      # arm64 is built under emulation: slower, but one image index for both.
+      - uses: docker/setup-qemu-action@v3
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -43,6 +46,6 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
