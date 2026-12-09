@@ -11,8 +11,9 @@ return [
     // refused, so the service is no QR generator for everyone.
     'allowed_hosts' => $list((string) env('QR_ALLOWED_HOSTS', '')),
 
-    // Colour of the modules as #rrggbb, black by default.
-    'foreground' => (string) env('QR_FOREGROUND', '#000000'),
+    // Colour of the modules as #rrggbb, black by default. Quote it in .env:
+    // unquoted, "#" starts a comment and the value arrives empty.
+    'foreground' => (string) env('QR_FOREGROUND') ?: '#000000',
 
     // FastCGI parameter that the operator's gateway sets on calls between its own
     // services, which then pass the rate limit. Empty: no call is exempt.
