@@ -1,0 +1,15 @@
+# Local tools of the project: the same PHP with GD and intl as the image, plus Composer.
+#
+#   docker compose run --rm app composer install
+#   docker compose run --rm app php artisan test
+name: qr-code-service
+
+services:
+  app:
+    build:
+      context: .
+      target: dependencies
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    entrypoint: []

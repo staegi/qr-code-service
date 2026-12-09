@@ -1,0 +1,66 @@
+# Automatische Prüfungen für Laravel: Formatierung, statische Analyse,
+# Sicherheits-Audit und Tests mit Mindestabdeckung. Bei jedem Push auf main
+# oder develop und jedem Pull Request.
+#
+# Voraussetzung im Projekt: laravel/pint und phpstan/phpstan (+ larastan) sind als
+# dev-Abhängigkeiten installiert. Diese Datei nach .github/workflows/checks.yml
+# in deinem Repository legen.
+
+name: Automatische Prüfungen
+
+on:
+  push:
+    # Deine dauerhaften Branches. Alle anderen prüft der Pull Request, so läuft
+    # nichts doppelt und die Actions-Minuten reichen länger.
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Ein neuer Push bricht den noch laufenden Lauf desselben Branches ab: geprüft
+# wird nur der neueste Stand.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Prüfungen
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4' # wie das Image
+          coverage: pcov # misst die Testabdeckung
+
+      # Wie composer install, hält aber vendor/ zwischen den Läufen im Cache.
+      - name: Abhängigkeiten (Composer)
+        uses: ramsey/composer-install@v4
+
+      # Ohne APP_KEY scheitert jeder Test, der verschlüsselt (Cookies, Sessions).
+      - name: Umgebung (.env und APP_KEY)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Formatierung (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Statische Analyse (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Sicherheits-Audit
+        run: composer audit --locked --no-interaction
+
+      # Mindestabdeckung in Prozent: anheben, sobald die Tests mehr abdecken, nie senken.
+      - name: Tests (Pest) mit Abdeckung
+        run: php artisan test --coverage --min=60
+
+      - name: Produktions-Image
+        run: docker build .
