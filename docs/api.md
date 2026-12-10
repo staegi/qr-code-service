@@ -1,6 +1,7 @@
 # QR Code Service API
 
-Status: agreed 2026-10-30, opened to more operators 2026-12-09. Draws QR codes
+Status: agreed 2026-10-30, opened to more operators 2026-12-09, labels agreed
+with SWRO and built 2026-12-10. Draws QR codes
 for links, nothing else: it knows no tables, articles or shops. Each operator runs
 an instance with its own realm, hosts and colour. Errors are RFC 9457 problem
 details, tokens are Keycloak access tokens of the configured realm and audience.
@@ -33,7 +34,7 @@ Why a GET with the link in the query: the image is a pure function of its
 parameters, which makes it cacheable; the length limit keeps the URL far below
 what proxies accept.
 
-## Labels (draft, 2026-12-10, not built yet)
+## Labels
 
 Labels to stick on things: a QR code with a few lines of text, either as a PDF of
 A4 sheets for an office printer or as ZPL for a Zebra label printer. The service
@@ -106,6 +107,8 @@ the layout of its format:
   path (`labels.3.url`), so the caller finds the label.
 - 401 as for the QR code image. One call counts once against the limit of 120
   calls a minute, however many labels it carries.
+- 500 with problem details when Gotenberg fails; its answer goes to the log,
+  not to the caller.
 - The code always has error correction "high".
 - ZPL is sent as UTF-8 (`^CI28`), so names like „Müller“ print correctly.
 
@@ -114,8 +117,10 @@ pages and take a few seconds. A caller that prints more, or does not want to
 wait, runs the call in its own job, as the table service of SWRO does.
 
 How it is made (not part of the contract): ZPL is plain text written by the
-service. PDFs are HTML pages per sheet that Gotenberg turns into a PDF, so the
-operator runs Gotenberg next to the service (`GOTENBERG_URL`).
+service; the code takes at most 45 % of the label width, so the text keeps room,
+and text is cut from an estimate of the printer font's width. PDFs are HTML
+pages per sheet that Gotenberg turns into a PDF, so the operator runs Gotenberg
+next to the service (`GOTENBERG_URL`); without it, ZPL labels still work.
 
 ### Later, when an operator needs it
 

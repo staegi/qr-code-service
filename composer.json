@@ -24,6 +24,7 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "lorisleiva/laravel-actions": "^2.13",
+        "saloonphp/saloon": "^4.0",
         "sentry/sentry-laravel": "^4.25",
         "staegi/laravel-api-foundation": "dev-main",
         "staegi/laravel-keycloak-bearer": "dev-main"

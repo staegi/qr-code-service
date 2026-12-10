@@ -6,6 +6,15 @@ services:
   app:
     image: ghcr.io/staegi/qr-code-service:${QR_CODE_SERVICE_VERSION}
     env_file: .env
+    environment:
+      GOTENBERG_URL: http://gotenberg:3000
+    depends_on:
+      - gotenberg
+    restart: unless-stopped
+
+  # Turns the A4 label sheets into PDF; only reachable inside this stack.
+  gotenberg:
+    image: gotenberg/gotenberg:8.39.0
     restart: unless-stopped
 
   web:

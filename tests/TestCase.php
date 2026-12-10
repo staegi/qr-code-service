@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
+use Saloon\Config as SaloonConfig;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -34,5 +35,6 @@ abstract class TestCase extends BaseTestCase
 
         // A test never reaches a real service, not even inside the dev container.
         Http::preventStrayRequests();
+        SaloonConfig::preventStrayRequests();
     }
 }

@@ -21,9 +21,11 @@ gilt der projektspezifische Teil.
 ## API
 
 - Der Vertrag steht in `docs/api.md`, zuerst ändern und abnehmen, dann umsetzen.
-- Ein Endpunkt: `GET /api/v1/qr-codes`, nur mit Keycloak-Token
-  (`staegi/laravel-keycloak-bearer`, Realm und Audience aus der Umgebung),
-  120 Bilder pro Minute und Nutzer.
+- Endpunkte: `GET /api/v1/qr-codes` (ein Code als Bild),
+  `GET /api/v1/label-formats` und `POST /api/v1/labels` (Etiketten als PDF oder
+  ZPL), nur mit Keycloak-Token (`staegi/laravel-keycloak-bearer`, Realm und
+  Audience aus der Umgebung), 120 Aufrufe pro Minute und Nutzer; ein Aufruf mit
+  vielen Etiketten zählt einmal.
 - Nur Links auf `QR_ALLOWED_HOSTS` (`*.example.com` für alle Unterdomains),
   damit der Dienst kein freier QR-Generator wird. In Produktion nur `https`.
 - Browser anderer Herkunft nur aus `QR_CORS_ORIGINS`, ohne Cookies.
@@ -39,6 +41,19 @@ gilt der projektspezifische Teil.
   Kantenlänge inklusive Rand. Gleiche Parameter ergeben dasselbe Bild, deshalb
   darf der Browser es einen Tag behalten.
 - PNG braucht die PHP-Erweiterung GD (im Image enthalten).
+
+## Etiketten
+
+- Formate stehen in `config/labels.php`, die Frontends lesen sie über
+  `GET /api/v1/label-formats`, statt eigene Maße zu pflegen.
+- PDF: A4-Bogen als HTML (`resources/views/labels/sheet.blade.php`), Gotenberg
+  macht daraus das PDF (`GOTENBERG_URL`, Saloon-Connector in
+  `app/Http/Integrations/Gotenberg`). Codes stecken als data-URI im HTML, Text
+  nur über `{{ }}`, damit Chromium nichts nachlädt und nichts ausführt.
+- ZPL: Der Drucker zeichnet Code und Text selbst (`ZplLabelWriter`), UTF-8 über
+  `^CI28`, Steuerzeichen über `^FH` maskiert. Textbreite ist geschätzt, zu
+  lange Zeilen enden mit drei Punkten.
+- Fremde Dienste nur über Saloon; Tests verbieten ungeplante Aufrufe auch dort.
 
 ## Sprache
 

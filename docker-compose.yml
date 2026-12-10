@@ -13,3 +13,12 @@ services:
     volumes:
       - .:/var/www/html
     entrypoint: []
+    environment:
+      GOTENBERG_URL: http://gotenberg:3000
+
+  # Only for trying PDF labels by hand; the tests fake it.
+  gotenberg:
+    image: gotenberg/gotenberg:8.39.0
+    ports:
+      - "127.0.0.1:3400:3000"
+    profiles: [labels]

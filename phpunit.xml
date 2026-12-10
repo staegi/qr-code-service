@@ -33,6 +33,7 @@
         <env name="QR_ALLOWED_HOSTS" value="example.test,*.tenants.test"/>
         <env name="QR_INTERNAL_CALL_PARAMETER" value="GATEWAY_INTERNAL_CALL"/>
         <env name="QR_CORS_ORIGINS" value="https://*.tenants.test"/>
+        <env name="GOTENBERG_URL" value="http://gotenberg.test"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

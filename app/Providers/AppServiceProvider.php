@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Integrations\Gotenberg\GotenbergConnector;
 use App\Support\AllowedHosts;
+use App\Support\Labels\LabelFormats;
 use App\Support\QrCodeDrawer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,7 +19,7 @@ use Staegi\KeycloakBearer\KeycloakUser;
 #[OA\Info(
     version: 'dev',
     title: 'QR Code Service',
-    description: 'Draws QR codes for links to the allowed hosts, as SVG or PNG. Knows nothing about what the links lead to.',
+    description: 'Draws QR codes for links to the allowed hosts, as SVG or PNG, and labels with them as PDF or ZPL. Knows nothing about what the links lead to.',
 )]
 // Relative URL first, so "Try it out" stays same-origin and triggers no CORS.
 #[OA\Server(url: '/', description: 'This host')]
@@ -30,6 +32,7 @@ use Staegi\KeycloakBearer\KeycloakUser;
     description: 'Keycloak access token of the configured realm (KEYCLOAK_ISSUER) with the configured audience (KEYCLOAK_AUDIENCE).',
 )]
 #[OA\Tag(name: 'QR codes', description: 'Images for links.')]
+#[OA\Tag(name: 'Labels', description: 'QR codes with text, as A4 sheets or for a Zebra printer.')]
 #[OA\Schema(
     schema: 'Problem',
     description: 'RFC 9457 Problem Details (Content-Type: application/problem+json). Validation failures (422) add the `errors` member.',
@@ -50,7 +53,7 @@ use Staegi\KeycloakBearer\KeycloakUser;
 )]
 class AppServiceProvider extends ServiceProvider
 {
-    /** Images per minute and user, for the frontends. */
+    /** Calls per minute and user, for the frontends; a call with many labels counts once. */
     private const QR_CODES_PER_MINUTE = 120;
 
     public function register(): void
@@ -59,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             array_values(array_filter(Config::array('qr_codes.allowed_hosts'), is_string(...))),
         ));
         $this->app->singleton(QrCodeDrawer::class, fn (): QrCodeDrawer => new QrCodeDrawer(Config::string('qr_codes.foreground')));
+        $this->app->singleton(LabelFormats::class, fn (): LabelFormats => LabelFormats::fromConfig(Config::array('labels.formats')));
+        $this->app->bind(GotenbergConnector::class, fn (): GotenbergConnector => new GotenbergConnector(Config::string('labels.gotenberg_url')));
     }
 
     public function boot(): void
