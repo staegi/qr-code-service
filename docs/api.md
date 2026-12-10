@@ -33,7 +33,94 @@ Why a GET with the link in the query: the image is a pure function of its
 parameters, which makes it cacheable; the length limit keeps the URL far below
 what proxies accept.
 
-## Later
+## Labels (draft, 2026-12-10, not built yet)
 
-- An optional logo of the operator in the middle of the code and a label below
-  it, for print sheets.
+Labels to stick on things: a QR code with a few lines of text, either as a PDF of
+A4 sheets for an office printer or as ZPL for a Zebra label printer. The service
+still knows no articles or projects: the caller sends the link and the text of
+every label, the service lays them out in the chosen format.
+
+### Formats
+
+`GET /api/v1/label-formats`
+
+```json
+{
+  "data": [
+    { "id": "a4-45x45", "output": "pdf", "layout": "square", "width_mm": 45, "height_mm": 45, "per_page": 24 },
+    { "id": "a4-63.5x38.1", "output": "pdf", "layout": "beside", "width_mm": 63.5, "height_mm": 38.1, "per_page": 21 },
+    { "id": "a4-38x21.2", "output": "pdf", "layout": "beside", "width_mm": 38, "height_mm": 21.2, "per_page": 65 },
+    { "id": "zpl-52x32-300dpi", "output": "zpl", "layout": "beside", "width_mm": 52, "height_mm": 32, "per_page": 1 }
+  ]
+}
+```
+
+- The formats live in the service's configuration, so every frontend offers the
+  same list instead of keeping its own measures.
+- `a4-45x45` is the layout of the labels Warehouse+ already uses: 4 x 6 on A4,
+  each label framed with rounded corners.
+- `a4-63.5x38.1` and `a4-38x21.2` are common pre-cut A4 label sheets (3 x 7 and
+  5 x 13), without a frame.
+- `zpl-52x32-300dpi` is one label of 52 x 32 mm for a 300 dpi Zebra thermal
+  transfer printer; the printer draws the code itself.
+
+### Labels
+
+`POST /api/v1/labels`
+
+```json
+{
+  "format": "a4-45x45",
+  "skip": 0,
+  "labels": [
+    {
+      "url": "https://test2.warehouseplus.de/articles/create?barcode=1234567",
+      "top": [{ "text": "QID: 1234" }, { "text": "567", "strong": true }],
+      "bottom": [[{ "text": "Muster GmbH" }]],
+      "edge": [{ "text": "PID: 42" }]
+    }
+  ]
+}
+```
+
+A line is a list of parts, so a part can stand out (`strong`), such as the
+digits people read out in the warehouse. Which fields a label takes depends on
+the layout of its format:
+
+| Layout | Fields |
+|---|---|
+| `square` | `top`: one line above the code; `bottom`: up to two lines below it; `edge`: one line along the left edge, turned by 90 degrees |
+| `beside` | `lines`: up to three lines to the right of the code |
+
+- `url`: as for the QR code image, an allowed host, at most 500 characters.
+- Every line at most 60 characters; text that does not fit the label is cut
+  with an ellipsis rather than wrapped.
+- `labels`: 1 to 500.
+- `skip`: PDF formats only, the number of labels already used on the first sheet
+  (0 to `per_page` - 1), so a half-used sheet can go back into the printer.
+- 200 with `application/pdf` for PDF formats, `text/plain; charset=utf-8` with
+  one ZPL label after the other for ZPL formats. No caching, labels are printed
+  once.
+- 422 with problem details for an unknown format, a field the layout does not
+  have, too many lines or labels, or a foreign host.
+- 401 and 429 as for the QR code image.
+- The code always has error correction "high"; an operator logo in the middle
+  of the code (`QR_LOGO`) is printed when configured.
+
+Why synchronous: the service stores nothing. 500 labels make at most about 21
+pages and take a few seconds. A caller that prints more, or does not want to
+wait, runs the call in its own job, as the table service of SWRO does.
+
+How it is made (not part of the contract): ZPL is plain text written by the
+service. PDFs are HTML pages per sheet that Gotenberg turns into a PDF, so the
+operator runs Gotenberg next to the service (`GOTENBERG_URL`).
+
+### Open points of the draft
+
+1. An image beside the code (SWRO): from a link the service fetches, or sent
+   with the request? Fetching links would let the service call any host, so it
+   would need its own list of allowed image hosts.
+2. Is one Gotenberg per operator acceptable for Warehouse+, or should PDFs be
+   drawn in PHP without an extra container?
+3. Further label printer formats (other sizes, 203 dpi) only when a printer
+   needs them.
