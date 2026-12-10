@@ -93,8 +93,8 @@ the layout of its format:
 | `beside` | `lines`: up to three lines to the right of the code |
 
 - `url`: as for the QR code image, an allowed host, at most 500 characters.
-- Every line at most 60 characters; text that does not fit the label is cut
-  with an ellipsis rather than wrapped.
+- Every line at most 60 characters, counted in characters, not bytes; text that
+  does not fit the label is cut with an ellipsis rather than wrapped.
 - `labels`: 1 to 500.
 - `skip`: PDF formats only, the number of labels already used on the first sheet
   (0 to `per_page` - 1), so a half-used sheet can go back into the printer.
@@ -102,10 +102,12 @@ the layout of its format:
   one ZPL label after the other for ZPL formats. No caching, labels are printed
   once.
 - 422 with problem details for an unknown format, a field the layout does not
-  have, too many lines or labels, or a foreign host.
-- 401 and 429 as for the QR code image.
-- The code always has error correction "high"; an operator logo in the middle
-  of the code (`QR_LOGO`) is printed when configured.
+  have, too many lines or labels, or a foreign host; the errors name the field
+  path (`labels.3.url`), so the caller finds the label.
+- 401 as for the QR code image. One call counts once against the limit of 120
+  calls a minute, however many labels it carries.
+- The code always has error correction "high".
+- ZPL is sent as UTF-8 (`^CI28`), so names like „Müller“ print correctly.
 
 Why synchronous: the service stores nothing. 500 labels make at most about 21
 pages and take a few seconds. A caller that prints more, or does not want to
@@ -115,12 +117,18 @@ How it is made (not part of the contract): ZPL is plain text written by the
 service. PDFs are HTML pages per sheet that Gotenberg turns into a PDF, so the
 operator runs Gotenberg next to the service (`GOTENBERG_URL`).
 
-### Open points of the draft
+### Later, when an operator needs it
 
-1. An image beside the code (SWRO): from a link the service fetches, or sent
-   with the request? Fetching links would let the service call any host, so it
-   would need its own list of allowed image hosts.
-2. Is one Gotenberg per operator acceptable for Warehouse+, or should PDFs be
-   drawn in PHP without an extra container?
-3. Further label printer formats (other sizes, 203 dpi) only when a printer
-   needs them.
+- **Operator logo in the code** (`QR_LOGO`): drawn in the middle of every code
+  of that operator, in the QR code image as well as on labels, so a code looks
+  the same everywhere. Without it, codes stay as they are.
+- **An image beside the code**, such as a customer logo: sent with the request
+  as one top-level field `image` (a data URI, PNG or JPEG only, at most 512 KB,
+  otherwise 422), used for every label of the call. The service fetches no
+  links. Formats that have room for it say so with `"image": true` in the
+  format list.
+- Further formats (other sizes, 203 dpi printers, a SWRO sticker) when there is
+  a template or printer for them.
+
+Reviewed by SWRO on 2026-12-10: agreed with these points. SWRO does not use
+labels for now; its table cards stay in its table service.
