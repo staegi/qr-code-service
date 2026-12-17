@@ -1,6 +1,6 @@
 # Production image of the qr-code service: PHP-FPM on port 9000, behind a web server that
 # speaks FastCGI. Settings come from the environment.
-FROM php:8.4-fpm-alpine AS runtime
+FROM php:8.4.28-fpm-alpine3.25@sha256:79111088ee21accdd4e28b7875cfeebc8d944e9c2a79857d1332fb0adc2d3856 AS runtime
 
 # gd draws the PNG codes.
 RUN apk add --no-cache icu-libs libzip libpng freetype \
