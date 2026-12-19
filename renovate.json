@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Reports new versions of the pinned images as one weekly pull request. Packages from npm and Composer stay with their lock files and the audit in the pipeline.",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests"
+  ],
+  "enabledManagers": [
+    "dockerfile",
+    "docker-compose",
+    "custom.regex"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "description": "Images built in these repositories are no dependency.",
+      "matchDepNames": [
+        "/^swro(-local)?\\//"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Only images here: the base presets also read Node versions from tsconfig files, which npm and its lock file cover.",
+      "matchFileNames": [
+        "**/tsconfig*.json"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "A new major version is a deliberate step, not a weekly update.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "PHP stays on 8.4, the version of production the lock files are resolved for; a new PHP version is a deliberate step.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "php"
+      ],
+      "allowedVersions": "/^8\\.4\\./"
+    },
+    {
+      "description": "All other image updates of the week in one pull request.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "images"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Images pinned outside Dockerfiles and compose files, such as Trivy in the pipelines and the tools in scripts; with or without digest.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/",
+        "/\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?<depName>[a-z0-9][a-z0-9._/-]*[a-z0-9]):(?<currentValue>v?[0-9]+\\.[0-9]+[A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

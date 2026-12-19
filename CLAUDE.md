@@ -95,6 +95,7 @@ Die CI prüft das gebaute Image mit Trivy auf behebbare Lücken der Stufe HIGH u
 CRITICAL. Abweichend von der Pin-Regel holt `apk upgrade` beim Bauen die aktuellen
 Alpine-Pakete, weil Alpine Fixes veröffentlicht, bevor das Basis-Image neu gebaut ist.
 Ausnahmen mit Begründung und Ablaufdatum stehen in `.trivyignore.yaml`.
+Neue Image-Versionen meldet Renovate (`renovate.json`) montags in einem gemeinsamen Pull Request; Major-Versionen und eine neue PHP-Version bleiben ein bewusster Schritt. Diese Update-PRs sind die einzige Ausnahme vom direkten Commit auf `main`.
 
 ## Offene Punkte
 
