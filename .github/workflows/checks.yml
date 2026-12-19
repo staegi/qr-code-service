@@ -63,4 +63,33 @@ jobs:
         run: php artisan test --coverage --min=60
 
       - name: Produktions-Image
-        run: docker build .
+        run: docker build --tag service:checked .
+
+      # Die Datenbank von Trivy (rund 200 MB) kommt einmal am Tag aus dem Spiegel, sonst aus
+      # dem Cache. Trivy lädt selbst nach, sobald sie veraltet ist.
+      - name: Datum für den Cache
+        id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache der Trivy-Datenbank
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/trivy/db
+            ~/.cache/trivy/java-db
+          key: trivy-0.77.0-${{ steps.today.outputs.date }}
+          restore-keys: trivy-0.77.0-
+
+      # Behebbare Lücken der Stufe HIGH und CRITICAL lassen den Lauf scheitern, Ausnahmen mit
+      # Begründung und Ablaufdatum stehen in .trivyignore.yaml. Trivy und seine Datenbank
+      # kommen aus dem Spiegel bei AWS statt von Docker Hub und GitHub, die anonyme Abrufe
+      # stärker begrenzen.
+      - name: Image-Scan (Trivy)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$HOME/.cache/trivy:/root/.cache/trivy" -v "$PWD:/src" -w /src
+          public.ecr.aws/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image --quiet --exit-code 1
+          --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore.yaml
+          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
+          --java-db-repository public.ecr.aws/aquasecurity/trivy-java-db:1
+          service:checked

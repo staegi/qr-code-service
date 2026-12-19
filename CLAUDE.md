@@ -91,6 +91,11 @@ veröffentlicht das Image `ghcr.io/staegi/qr-code-service:X.Y.Z`, Betreiber
 pinnen eine Version. Commit-Messages auf Englisch im Imperativ, keine
 KI-Attribution.
 
+Die CI prüft das gebaute Image mit Trivy auf behebbare Lücken der Stufe HIGH und
+CRITICAL. Abweichend von der Pin-Regel holt `apk upgrade` beim Bauen die aktuellen
+Alpine-Pakete, weil Alpine Fixes veröffentlicht, bevor das Basis-Image neu gebaut ist.
+Ausnahmen mit Begründung und Ablaufdatum stehen in `.trivyignore.yaml`.
+
 ## Offene Punkte
 
 - Optionale Bildmarke in der Mitte des Codes, je Betreiber aus der Umgebung,

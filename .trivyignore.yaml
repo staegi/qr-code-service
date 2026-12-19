@@ -1,0 +1,13 @@
+# Findings of the image scan that stay for now, each with its reason and an end date.
+# After the date the scan fails again and the finding is judged anew.
+vulnerabilities:
+  - id: CVE-2026-124747
+    statement: >-
+      busybox 1.38.0-r12 is not yet published for Alpine 3.25, so apk upgrade cannot fetch it.
+      Only wget's FTP resume is affected, which the image never uses.
+    expired_at: 2027-01-31
+  - id: CVE-2026-119586
+    statement: >-
+      sqlite-libs 3.54.1-r1 is not yet published for Alpine 3.25. Only the sqlite3 shell's
+      .recover command is affected, which the image never runs.
+    expired_at: 2027-01-31
